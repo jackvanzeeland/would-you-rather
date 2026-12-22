@@ -24,6 +24,9 @@ export default function GameApp() {
   const [entryKey, setEntryKey] = useState(0);
   const [hasPlayedBefore, setHasPlayedBefore] = useState(false);
 
+  // The dilemma before this one, so a mis-tap can be taken back. Memory only.
+  const [previous, setPrevious] = useState<{ question: Question; round: number } | null>(null);
+
   const queueRef = useRef<Question[]>([]);
 
   const pool = useMemo(
@@ -44,10 +47,21 @@ export default function GameApp() {
       queueRef.current = deck;
     }
     const next = queueRef.current.pop() ?? null;
+    setPrevious(current && { question: current, round });
     setCurrent(next);
     setPicked(null);
     setEntryKey((k) => k + 1);
-  }, [pool, current]);
+  }, [pool, current, round]);
+
+  const goBack = useCallback(() => {
+    if (!previous || !current) return;
+    queueRef.current.push(current);
+    setCurrent(previous.question);
+    setRound(previous.round);
+    setPrevious(null);
+    setPicked(null);
+    setEntryKey((k) => k + 1);
+  }, [previous, current]);
 
   function toggleCategory(name: CategoryName) {
     setSelected((prev) => {
@@ -65,10 +79,12 @@ export default function GameApp() {
     setHasPlayedBefore(true);
     setPhase("playing");
     advance();
+    setPrevious(null);
   }
 
   function handlePick(key: OptionKey) {
-    if (picked) return;
+    // Tapping the other side during the countdown changes the pick, which
+    // also restarts the countdown.
     setPicked(key);
   }
 
@@ -97,11 +113,13 @@ export default function GameApp() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === "ArrowLeft" || e.key === "1") {
-        if (!picked) handlePick("option1");
+        handlePick("option1");
       } else if (e.key === "ArrowRight" || e.key === "2") {
-        if (!picked) handlePick("option2");
+        handlePick("option2");
       } else if (e.key.toLowerCase() === "s") {
         if (!picked) advance();
+      } else if (e.key.toLowerCase() === "b") {
+        if (!picked) goBack();
       } else if (e.key === "Enter" || e.key === " ") {
         // A focused control (theme, share, settings, Next) keeps its own
         // Enter/Space activation; the shortcut only fires from the page.
@@ -117,7 +135,7 @@ export default function GameApp() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, picked, advance]);
+  }, [phase, picked, advance, goBack]);
 
   if (phase === "setup" || !current) {
     return (
@@ -142,6 +160,7 @@ export default function GameApp() {
       entryKey={entryKey}
       onPick={handlePick}
       onSkip={advance}
+      onBack={previous ? goBack : undefined}
       onNext={handleNext}
       onOpenSettings={() => setPhase("setup")}
     />

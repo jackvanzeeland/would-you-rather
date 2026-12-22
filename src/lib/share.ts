@@ -2,8 +2,8 @@ import type { Question } from "./types";
 
 export type ShareResult = "shared" | "cancelled" | "copied" | "failed";
 
-function shareText(q: Question): string {
-  return `Would you rather ${q.option1}, or ${q.option2}? 🤔`;
+export function shareText(q: Question, siteUrl: string): string {
+  return `Would you rather ${q.option1}, or ${q.option2}? 🤔\n${siteUrl}`;
 }
 
 /**
@@ -12,7 +12,8 @@ function shareText(q: Question): string {
  * records or transmits which option was picked — only the question text.
  */
 export async function shareQuestion(q: Question): Promise<ShareResult> {
-  const text = shareText(q);
+  // In the text rather than a separate `url`, which some apps drop.
+  const text = shareText(q, window.location.origin);
 
   if (typeof navigator !== "undefined" && navigator.share) {
     try {

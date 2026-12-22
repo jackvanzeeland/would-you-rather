@@ -18,6 +18,10 @@ export interface CategoryTheme {
   name: CategoryName;
   accent: string;
   accentSoft: string;
+  /** Text on the accent color. */
+  onAccent: string;
+  /** Text on accentSoft: the accent, deepened until it's readable. */
+  ink: string;
   tagline: string;
 }
 

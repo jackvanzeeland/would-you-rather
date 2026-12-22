@@ -112,12 +112,12 @@ export default function CategoryPicker({
                 aria-pressed={active}
                 style={
                   active
-                    ? { background: theme.accent, borderColor: theme.accent }
+                    ? { background: theme.accent, borderColor: theme.accent, color: theme.onAccent }
                     : { borderColor: "var(--line)" }
                 }
                 className="cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <span className={active ? "text-white" : "text-text-soft"}>
+                <span className={active ? undefined : "text-text-soft"}>
                   {name}
                 </span>
               </button>
