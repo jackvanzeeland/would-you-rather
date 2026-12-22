@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { parseCategories, readSavedCategories, saveCategories } from "@/lib/categories";
 import { QUESTIONS } from "@/lib/data";
 import { CATEGORY_ORDER } from "@/lib/theme";
 import { shuffle } from "@/lib/shuffle";
@@ -13,11 +14,14 @@ type Phase = "setup" | "playing";
 /** How long a pick stays on screen before auto-advancing to the next round. */
 export const AUTO_ADVANCE_MS = 1000;
 
+const subscribeNever = () => () => {};
+
 export default function GameApp() {
   const [phase, setPhase] = useState<Phase>("setup");
-  const [selected, setSelected] = useState<Set<CategoryName>>(
-    () => new Set(CATEGORY_ORDER)
-  );
+  // The categories from the last game on this device, until they're changed.
+  const saved = useSyncExternalStore(subscribeNever, readSavedCategories, () => null);
+  const [changed, setSelected] = useState<Set<CategoryName> | null>(null);
+  const selected = useMemo(() => changed ?? parseCategories(saved), [changed, saved]);
   const [current, setCurrent] = useState<Question | null>(null);
   const [picked, setPicked] = useState<OptionKey | null>(null);
   const [round, setRound] = useState(0);
@@ -65,7 +69,7 @@ export default function GameApp() {
 
   function toggleCategory(name: CategoryName) {
     setSelected((prev) => {
-      const next = new Set(prev);
+      const next = new Set(prev ?? selected);
       if (next.has(name)) next.delete(name);
       else next.add(name);
       return next;
@@ -74,6 +78,7 @@ export default function GameApp() {
 
   function startGame() {
     if (pool.length === 0) return;
+    saveCategories(selected);
     queueRef.current = shuffle(pool);
     setRound(0);
     setHasPlayedBefore(true);

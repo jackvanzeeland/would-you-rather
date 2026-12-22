@@ -36,8 +36,9 @@ Learnings from building this out — read before making structural changes.
   it to be there on a fresh clone. `docs/screenshots/` is the opposite: those
   ARE committed (used by the README), don't gitignore that path.
 - No tracking of any kind — explicit user requirement. Don't add analytics,
-  pick history, or stats. The only thing ever persisted client-side is the
-  dark/light theme preference (`localStorage: wyr-theme`).
+  pick history, or stats. The only things ever persisted client-side are
+  the dark/light theme preference (`localStorage: wyr-theme`) and the
+  categories last played (`wyr-categories`), never which answers were picked.
 
 ## Design system
 
