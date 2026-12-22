@@ -58,7 +58,7 @@ const categoryCount = CATEGORY_ORDER.length;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Would You Rather",
-  description: `A party game of impossible choices — ${dilemmaCount} dilemmas across deep thoughts, family, friends, dating, work, dreams, and recreation.`,
+  description: `A party game of impossible choices — ${dilemmaCount} dilemmas across deep thoughts, family, friends, dating, work, dreams, recreation, and more.`,
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

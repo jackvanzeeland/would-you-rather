@@ -5,7 +5,6 @@ interface Props {
   side: "left" | "right";
   active: boolean;
   dimmed: boolean;
-  disabled: boolean;
   onSelect: () => void;
   entryKey: number;
 }
@@ -15,7 +14,6 @@ export default function OptionPanel({
   side,
   active,
   dimmed,
-  disabled,
   onSelect,
   entryKey,
 }: Props) {
@@ -28,12 +26,12 @@ export default function OptionPanel({
       key={entryKey}
       type="button"
       onClick={onSelect}
-      disabled={disabled}
+      disabled={active}
       aria-pressed={active}
       className={`${panelClass} ${slideClass} ${active ? "is-active" : ""} group relative flex min-h-40 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-3xl p-8 text-center transition-[transform,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:min-h-0 ${
         active ? "scale-[1.02]" : ""
       } ${dimmed ? "scale-[0.98] opacity-35" : "hover:-translate-y-1"} ${
-        disabled && !active ? "cursor-default" : ""
+        active ? "cursor-default" : ""
       }`}
     >
       <span className="font-display text-2xl leading-tight font-bold text-balance sm:text-3xl">

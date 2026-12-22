@@ -1,7 +1,7 @@
 {
   "name": "Would You Rather",
   "short_name": "WYR",
-  "description": "A party game of impossible choices — 943 dilemmas across 7 categories.",
+  "description": "A party game of impossible choices — more than 1,000 dilemmas across 8 categories.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#191A1F",

@@ -21,6 +21,8 @@ interface Props {
   entryKey: number;
   onPick: (key: OptionKey) => void;
   onSkip: () => void;
+  /** Absent when there is no earlier dilemma to return to. */
+  onBack?: () => void;
   onNext: () => void;
   onOpenSettings: () => void;
 }
@@ -33,6 +35,7 @@ export default function DuelStage({
   entryKey,
   onPick,
   onSkip,
+  onBack,
   onNext,
   onOpenSettings,
 }: Props) {
@@ -67,7 +70,7 @@ export default function DuelStage({
           </div>
           <span
             className="rounded-full px-3 py-1 font-mono text-xs font-semibold tracking-[0.15em] uppercase"
-            style={{ background: theme.accentSoft, color: theme.accent }}
+            style={{ background: theme.accentSoft, color: theme.ink }}
           >
             {question.category}
           </span>
@@ -145,7 +148,6 @@ export default function DuelStage({
           side="left"
           active={picked === "option1"}
           dimmed={picked !== null && picked !== "option1"}
-          disabled={picked !== null}
           onSelect={() => onPick("option1")}
           entryKey={entryKey}
         />
@@ -155,7 +157,6 @@ export default function DuelStage({
           side="right"
           active={picked === "option2"}
           dimmed={picked !== null && picked !== "option2"}
-          disabled={picked !== null}
           onSelect={() => onPick("option2")}
           entryKey={entryKey}
         />
@@ -180,6 +181,7 @@ export default function DuelStage({
                 fill="none"
               />
               <circle
+                key={picked}
                 cx="16"
                 cy="16"
                 r={RING_RADIUS}
@@ -195,7 +197,16 @@ export default function DuelStage({
             </svg>
           </button>
         ) : (
-          <div className="flex h-11 items-center justify-center">
+          <div className="flex h-11 items-center justify-center gap-3">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="cursor-pointer rounded-full border border-line px-6 py-2.5 font-semibold text-text-soft transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Go back
+              </button>
+            )}
             <button
               type="button"
               onClick={onSkip}
@@ -206,7 +217,7 @@ export default function DuelStage({
           </div>
         )}
         <p className="hidden font-mono text-xs text-text-soft/70 sm:block">
-          ← → or 1 2 to choose · S to skip · {poolSize} in the deck
+          ← → or 1 2 to choose · S to skip · B to go back · {poolSize} in the deck
         </p>
         <p className="font-mono text-xs text-text-soft/70 sm:hidden">
           {poolSize} in the deck
